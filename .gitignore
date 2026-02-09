@@ -1,4 +1,12 @@
-**/node_modules/
+# Env files (anywhere)
 .env
 *.env
+**/.env
+**/*.env
+
+# Dependencies
+**/node_modules/
+
+# Build output
 dist/
+build/
