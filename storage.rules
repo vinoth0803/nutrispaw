@@ -1,0 +1,29 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isImage() {
+      return request.resource.contentType.matches('image/.*');
+    }
+
+    // User Images:
+    // Allow users to upload and read their own images in a specific folder structure
+    match /users/{userId}/{allPaths=**} {
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+      allow write: if isAuthenticated() && request.auth.uid == userId
+                   && isImage()
+                   && request.resource.size < 5 * 1024 * 1024; // 5MB limit example
+    }
+
+    // Default: Deny direct access to root or undefined paths
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
